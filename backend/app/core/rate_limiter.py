@@ -7,4 +7,5 @@ limiter = Limiter(
     key_func = get_remote_address,
     storage_uri = settings.REDIS_URL or "memory://",
     headers_enabled = True,
+    default_limits = [settings.RATE_LIMIT]
 )

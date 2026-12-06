@@ -8,5 +8,6 @@ class Settings(BaseSettings):
     )
 
     DATABASE_URL: str
+    REDIS_URL: str | None = None
 
 settings = Settings()

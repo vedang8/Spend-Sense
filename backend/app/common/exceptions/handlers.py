@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.common.exceptions.app_exception import AppException
 from app.schemas.vms import ErrorResponse
+from slowapi.errors import RateLimitExceeded
 
 logger = logging.getLogger(__name__)
 
@@ -89,3 +90,23 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=500,
             content=response.model_dump(),
         )
+
+    @app.exception_handler(RateLimitExceeded)
+    async def rate_limit_exception_handler(
+        request: Request,
+        exc: RateLimitExceeded,
+    ) -> JSONResponse:
+
+        response = ErrorResponse(
+            message="Rate limit exceeded. Please try again later.",
+            status_code=429,
+            details={
+                "limit": str(exc.detail),
+            },
+        )
+
+        return JSONResponse(
+            status_code=429,
+            content=response.model_dump(),
+        )
+

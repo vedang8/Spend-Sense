@@ -1,0 +1,11 @@
+fastapi[standard]
+sqlalchemy
+psycopg2-binary
+pydantic-settings
+python-jose[cryptography]
+passlib[bcrypt]
+bcrypt
+uvicorn[standard]
+alembic
+slowapi # A FastAPI-compatible library that implements rate limiting and rejection-based throttling
+redis

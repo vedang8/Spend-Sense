@@ -1,22 +1,23 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Request
 from app.common.enums import ApiTag
-from app.schemas.dtos.auth import RegisterDTO
-from app.schemas.vms.auth import RegisterViewModel, RegisterDataViewModel
+from app.schemas.dtos.auth import RegisterDTO, VerifyOtpDTO
+from app.schemas.vms.auth import RegisterViewModel, RegisterDataViewModel, VerifyOtpViewModel
 from app.db.database import get_db
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.services.auth import AuthService
+from app.services.auth import AuthService, OtpService
+from app.core.rate_limiter import limiter
 
-router = APIRouter(
+auth_router = APIRouter(
     prefix = "/auth",
     tags = [ApiTag.AUTHENTICATION]
 )
 
-@router.post(
+@auth_router.post(
     "/register",
     summary = "Register a new user",
     status_code = status.HTTP_201_CREATED,
     response_model = RegisterViewModel,
-    description=(
+    description = (
         "Registers a new user account with validated user details "
         "and hashed password."
     ),
@@ -33,3 +34,23 @@ async def register_user(
     )
 
     return RegisterViewModel(data=register_data)
+
+@auth_router.post(
+    "/verify-otp",
+    summary = "Verify User OTP",
+    status_code = status.HTTP_200_OK,
+    response_model = VerifyOtpViewModel,
+    description = ("Verifies user otp during registration")
+)
+@limiter.limit("5/minute")
+async def verify_otp(
+    request: Request,
+    payload: VerifyOtpDTO,
+    db: AsyncSession = Depends(get_db)
+):
+    service = OtpService(db)
+    
+    await service.verify_otp(payload)
+
+    return VerifyOtpViewModel()
+    

@@ -1,6 +1,6 @@
 import logging
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import User
 from app.common.exceptions import AppException
@@ -34,4 +34,18 @@ class AuthRepository(BaseRepository[User]):
                 status_code=500,
                 code="user_persistence_failed",
             ) from exc
+
+    async def mark_user_as_verified(self, user_id: str) -> bool:
+        stmt = (
+            update(User)
+            .where(User.id == user_id)
+            .values(
+                is_verified = True,
+                is_active = True
+            )
+        )
+
+        result = await self.session.execute(stmt)
+        await self.session.commit()
+        return (result.rowcount or 0) > 0
         

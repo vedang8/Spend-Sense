@@ -15,7 +15,7 @@ class AuthService:
         self.auth_repo = AuthRepository(session)
         self.otp_service = OtpService(session)
 
-    async def register(self, payload: RegisterDTO) -> User:
+    async def register(self, payload: RegisterDTO) -> str:
         try:
             # Check if user with the same email already exists
             existing = await self.auth_repo.get_by_email(payload.email)

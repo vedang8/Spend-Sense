@@ -58,3 +58,23 @@ class OtpRepository(BaseRepository[Otp]):
                 status_code=500,
                 code="otp_lookup_failed",
             ) from exc
+
+    async def get_otp_request(self, request_id: uuid.UUID) -> Otp | None:
+        result = await self.session.execute(
+            select(Otp)
+            .where(
+                Otp.id == request_id
+            )
+        )
+        return result.scalar_one_or_none()
+
+    async def mark_as_used(self, otp_id: str) -> bool:
+        stmt = (
+            update(Otp)
+            .where(Otp.id == otp_id)
+            .values(is_used = True)
+        )
+
+        result = await self.session.execute(stmt)
+        await self.session.commit()
+        return (result.rowcount or 0) > 0

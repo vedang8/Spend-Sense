@@ -23,3 +23,12 @@ class ConflictException(AppException):
             details = details,
             code = "conflict",
         )
+
+class BadRequestException(AppException):
+    def __init__(self, message: str, details: Any | None = None):
+        super().__init__(
+            status_code = 400,
+            message = message,
+            details = details,
+            code = "bad_request",
+        )

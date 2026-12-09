@@ -15,6 +15,22 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  celery_worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: spendsense-worker
+    user: "65534:65534"
+    command: celery -A app.tasks.celery_app:celery_app worker --loglevel=info --queues=send-email
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
   redis:
     image: redis:7-alpine
     container_name: spendsense-redis
@@ -39,15 +55,15 @@ services:
     image: postgres:17-alpine
     container_name: spendsense-postgres
     environment:
-      POSTGRES_DB: spendsense
-      POSTGRES_USER: spendsense_user
-      POSTGRES_PASSWORD: spendsense_password
+      POSTGRES_DB: spend_sense
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in backend/.env}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U spendsense_user -d spendsense"]
+      test: ["CMD-SHELL", "PGPASSWORD=$$POSTGRES_PASSWORD psql -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB -c 'SELECT 1' > /dev/null"]
       interval: 5s
       timeout: 3s
       retries: 5

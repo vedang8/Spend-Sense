@@ -2,15 +2,24 @@
 from typing import Any
 
 class AppException(Exception):
-
     def __init__(
         self,
         message: str,
         status_code: int,
         details: Any | None = None,
+        code: str = "application_error",
     ) -> None:
+        super().__init__(message)
         self.message = message
         self.status_code = status_code
         self.details = details
+        self.code = code
 
-        super().__init__(message)
+class ConflictException(AppException):
+    def __init__(self, message: str, details: Any | None = None):
+        super().__init__(
+            status_code = 409,
+            message = message,
+            details = details,
+            code = "conflict",
+        )

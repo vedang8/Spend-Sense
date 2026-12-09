@@ -1,6 +1,8 @@
 fastapi[standard]
-sqlalchemy
+sqlalchemy[asyncio]
+asyncpg
 psycopg2-binary
+celery[redis]
 pydantic-settings
 python-jose[cryptography]
 passlib[bcrypt]
@@ -9,3 +11,4 @@ uvicorn[standard]
 alembic
 slowapi # A FastAPI-compatible library that implements rate limiting and rejection-based throttling
 redis
+argon2-cffi
